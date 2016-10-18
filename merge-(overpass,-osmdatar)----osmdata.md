@@ -34,7 +34,7 @@ microbenchmark::microbenchmark ( dat <- fn (doc), times=1L )
 
 ### 0.3 `sfr` benchmark
 
-This is **not** a direct comparison because the raw data from the query must first be stored in a PostgreSQL database. This step effectively converts the XML data to a more efficient storage format, yet can not be part of a benchmark. Thus both `osmdatar` and `overpass` actually do more work.
+This is **not** a direct comparison because the raw data from the query must first be stored in a PostgreSQL database. This step effectively converts the XML data to a more efficient storage format, yet does so outside of the benchmark timing. Thus both `osmdatar` and `overpass` actually do more work.
 
 The conversion can be accomplished by downloading the data directly from overpass as `dat.geojson`, then:
 ```
