@@ -33,7 +33,7 @@ fn <- function (doc)
 microbenchmark::microbenchmark ( dat <- fn (doc_xml), times=1L )
 ```
 
-### 0.3 `sfr` benchmark
+### 0.3 [`sfr`](https://github.com/edzer/sfr) benchmark
 
 This is **not** a direct comparison because I can't figure out how to get the [GDAL OSM Driver](http://www.gdal.org/drv_osm.html) to work, although the following lines should do it:
 ```
