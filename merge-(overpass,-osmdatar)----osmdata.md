@@ -35,14 +35,22 @@ microbenchmark::microbenchmark ( dat <- fn (doc_xml), times=1L )
 
 ### 0.3 `sfr` benchmark
 
-This is **not** a direct comparison because the raw data from the query must first be stored in a PostgreSQL database. This step effectively converts the XML data to a more efficient storage format, yet does so outside of the benchmark timing. Thus both `osmdatar` and `overpass` actually do more work.
+This is **not** a direct comparison because I can't figure out how to get the [GDAL OSM Driver](http://www.gdal.org/drv_osm.html) to work, although the following lines should do it:
+```
+write (doc_txt, file="doc_txt.txt")
+sf <- sfr::st_read ("doc_txt.txt", layer="lines", driver="OSM")
+```
+Error:
+```
+# Cannot read layer with unknown number of features
+```
+(from line#94 of [gdal_read.cpp](https://github.com/edzer/sfr/blob/master/src/gdal_read.cpp).) In the meantime, `sfr` can be used by downloading the raw data directly from overpass as `dat.geojson`, then storing it in a PostgreSQL database with the following line:
 
-The conversion can be accomplished by downloading the data directly from overpass as `dat.geojson`, then:
 ```
 >  ogr2ogr -f "PostgreSQL" PG:"dbname=postgis user=postgres" "dat.geojson"\
 >  -nln "osm_table"
 ```
-Then within `R`:
+This step effectively converts the XML data to a more efficient storage format, yet does so outside of the benchmark timing. Thus both `osmdatar` and `overpass` actually do more work. `sfr` can then be (inaccurately) benchmarked within `R`:
 ```
 library (RPostgreSQL)         
 conn <- dbConnect (PostgreSQL(), dbname = "postgis")   
