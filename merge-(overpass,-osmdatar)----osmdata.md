@@ -8,7 +8,8 @@ query <- paste0 ('(node', key, bbox, ';way', key, bbox, ';rel', key, bbox, ';')
 url_base <- 'http://overpass-api.de/api/interpreter?data='
 query <- paste0 (url_base, query,');(._;>;);out;')
 dat <- httr::GET (query, timeout=60)
-result <- httr::content (dat, "text", encoding='UTF-8') 
+doc_txt <- httr::content (dat, "text", encoding='UTF-8') 
+doc_xml <- xml2::read_xml (httr::content (dat, as="text", encoding="UTF-8"))
 ```
 Benchmarks then rely on both `osmdatar` and `overpass` to be loaded locally with `devtools::load_all (pkg, export_all=TRUE)`.
 
@@ -16,7 +17,7 @@ Benchmarks then rely on both `osmdatar` and `overpass` to be loaded locally with
 ### 0.1 `osmdatar` benchmark
 ```
 microbenchmark::microbenchmark (
-   dat <- osmdatar:::rcpp_get_lines (result) , times=100L)
+   dat <- osmdatar:::rcpp_get_lines (doc_txt) , times=100L)
 )
 ```
 
@@ -29,7 +30,7 @@ fn <- function (doc)
    osm_ways <- process_osm_ways (doc, osm_nodes)
    osm_ways_to_spldf (doc, osm_ways)
 }
-microbenchmark::microbenchmark ( dat <- fn (doc), times=1L )
+microbenchmark::microbenchmark ( dat <- fn (doc_xml), times=1L )
 ```
 
 ### 0.3 `sfr` benchmark
