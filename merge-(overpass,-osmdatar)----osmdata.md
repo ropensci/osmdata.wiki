@@ -57,3 +57,5 @@ dbDisconnect (conn)
 | overpass | 65000 |
 | osmdatar | 378 |
 | sfr | 301 |
+
+And `osmdatar` is indeed almost as fast as `sfr`, but as said, `osmdatar` is actually doing all pre-processing while `sfr` farms much of the pre-processing out to generate the PostgreSQL database in the first place, so `osmdatar` does a lot more work in not much more time at all.
