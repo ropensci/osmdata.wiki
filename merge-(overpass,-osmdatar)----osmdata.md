@@ -32,19 +32,22 @@ fn <- function (doc)
 microbenchmark::microbenchmark ( dat <- fn (doc), times=1L )
 ```
 
-### 0.3 `sfr` benchmar
+### 0.3 `sfr` benchmark
 
 This is **not** a direct comparison because the raw data from the query must first be stored in a PostgreSQL database. This step effectively converts the XML data to a more efficient storage format, yet can not be part of a benchmark. Thus both `osmdatar` and `overpass` actually do more work.
 
 The conversion can be accomplished by downloading the data directly from overpass as `dat.geojson`, then:
 ```
->  ogr2ogr -f "PostgreSQL" PG:"dbname=postgis user=postgres" "dat.geojson" -nln "osm_table"
+>  ogr2ogr -f "PostgreSQL" PG:"dbname=postgis user=postgres" "dat.geojson"\
+>  -nln "osm_table"
 ```
 Then within `R`:
 ```
 library (RPostgreSQL)         
 conn <- dbConnect (PostgreSQL(), dbname = "postgis")   
-microbenchmark::microbenchmark (sf <- st_read_db (conn, query = "select * from osm_table"), times=100L)
+microbenchmark::microbenchmark (
+   sf <- st_read_db (conn, query = "select * from osm_table"), times=100L
+)
 dbDisconnect (conn)
 ```
 
