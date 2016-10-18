@@ -15,7 +15,9 @@ Benchmarks then rely on both `osmdatar` and `overpass` to be loaded locally with
 
 ### 0.1 `osmdatar` benchmark
 ```
-microbenchmark::microbenchmark (dat <- osmdatar:::rcpp_get_lines (result) , times=100L))
+microbenchmark::microbenchmark (
+   dat <- osmdatar:::rcpp_get_lines (result) , times=100L)
+)
 ```
 
 ### 0.2 `overpass` benchmark
