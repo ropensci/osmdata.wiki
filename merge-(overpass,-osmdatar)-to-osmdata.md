@@ -1,4 +1,4 @@
-# 0 Timing benchmarks (pre-merge)
+# 0 Timing benchmarks
 
 First get the raw XML text data from the overpass query:
 ```
@@ -10,15 +10,14 @@ query <- paste0 (url_base, query,');(._;>;);out;')
 dat <- httr::GET (query, timeout=60)
 doc_txt <- httr::content (dat, "text", encoding='UTF-8') 
 doc_xml <- xml2::read_xml (httr::content (dat, as="text", encoding="UTF-8"))
+xml2::write_xml (doc_xml, file="export.osm") # for `sf::st_read ()`
 ```
 Benchmarks then rely on both `osmdatar` and `overpass` to be loaded locally with `devtools::load_all (pkg, export_all=TRUE)`.
 
 
-### 0.1 `osmdatar` benchmark
+### 0.1 `osmdata` benchmark
 ```
-microbenchmark::microbenchmark (
-   dat <- osmdatar:::rcpp_get_lines (doc_txt) , times=100L)
-)
+microbenchmark::microbenchmark ( dat <- osmdata::rcpp_get_lines (doc_txt) , times=100L) )
 ```
 
 ### 0.2 `overpass` benchmark
@@ -33,38 +32,29 @@ fn <- function (doc)
 microbenchmark::microbenchmark ( dat <- fn (doc_xml), times=1L )
 ```
 
-### 0.3 [`sfr`](https://github.com/edzer/sfr) benchmark
+### 0.3 [`sf`](https://github.com/edzer/sfr) benchmark
 
-This is **not** a direct comparison because I can't figure out how to get the [GDAL OSM Driver](http://www.gdal.org/drv_osm.html) to work, although the following lines should do it:
-```
-write (doc_txt, file="doc_txt.txt")
-sf <- sfr::st_read ("doc_txt.txt", layer="lines", driver="OSM")
-```
-Error:
-```
-# Cannot read layer with unknown number of features
-```
-(from line#94 of [gdal_read.cpp](https://github.com/edzer/sfr/blob/master/src/gdal_read.cpp).) In the meantime, `sfr` can be used by downloading the raw data directly from overpass as `dat.geojson`, then storing it in a PostgreSQL database with the following line:
+Note that `osmdata` currently returns `sp` objects, while `sf` returns `sf` objects. Creation of the latter is likely quicker (among other reasons because they are S3 rather than S4 objects), so these comparisons are not yet truly direct.
+
+Note also that the straight `sf` benchmark reads data from the `export.osm` file generated above. This timing ignores the time required to write this file to disk. Two timings are thus benchmarked here, with and without the time required to write file to disk.
 
 ```
->  ogr2ogr -f "PostgreSQL" PG:"dbname=postgis user=postgres" "dat.geojson"\
->  -nln "osm_table"
+microbenchmark::microbenchmark ( dat <- sf:::st_read ("export.osm", layer="lines", quiet=TRUE) , times=101L)
+microbenchmark::microbenchmark ( 
+   xml2::write_xml (doc_xml, file="export.osm")
+   dat <- sf:::st_read ("export.osm", layer="lines", quiet=TRUE) , times=101L)
 ```
-This step effectively converts the XML data to a more efficient storage format, yet does so outside of the benchmark timing. Thus both `osmdatar` and `overpass` actually do more work. `sfr` can then be (inaccurately) benchmarked within `R`:
-```
-library (RPostgreSQL)         
-conn <- dbConnect (PostgreSQL(), dbname = "postgis")   
-microbenchmark::microbenchmark (
-   sf <- st_read_db (conn, query = "select * from osm_table"), times=100L
-)
-dbDisconnect (conn)
-```
+
 
 ### 0.4 Results
+
+Median times are ...
+
 | method | time (ms) |
 | ----- | ----- |
 | overpass | 65000 |
-| osmdatar | 378 |
-| sfr | 301 |
+| osmdata | 369 |
+| sf (without write) | 231 |
+| sf (with write) | 255 |
 
-And `osmdatar` is indeed almost as fast as `sfr`, but as said, `osmdatar` is actually doing all pre-processing while the `sfr` code constructed here farms much of the pre-processing out to generate the PostgreSQL database in the first place, so `osmdatar` does a lot more work in not much more time at all.
+And `osmdatar` loses ...
