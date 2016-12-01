@@ -65,8 +65,8 @@ This gives these numbers -- noting again the potential non-uniqueness of points 
 data | N
 --- | ---
 points | 6,890 + 87 + 137 + 14 = 7,128
-lines | 560 + 12 + 2 = 574
-polygons | 560
+lines | 12
+polygons | 560 + 2 = 562
 
 
 Then get exactly the same data the `osmdata` way:
@@ -80,6 +80,6 @@ Object of class 'osmdata' with:
   $osm_lines     : 'sp' SpatialLinesDataFrame    with 578 lines
   $osm_polygons  : 'sp' SpatialPolygonsDataFrame with 34 polygons
 ```
-Numbers of points are in this case unique, so must be less than the `sf` total above. Interestingly, there are more lines from `osmdata` than from `sf`, something perhaps worth examining in more detail later ...
+Numbers of points are in this case unique, so must be less than the `sf` total above. Interestingly, there are 4 more lines/polygons from `osmdata` than from `sf`, something perhaps worth examining in more detail later ...
 
 And most importantly, polygon handing in `osmdata` is not yet finished properly, so it's hard to make a conclusion there at this time.
