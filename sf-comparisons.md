@@ -36,7 +36,7 @@ The number of points in these 12 lines is:
 > sum (sapply (sf::st_geometry (li), function (i) nrow (i)))
 [1] 87
 ```
-(Trying to get `multilinestrings` causes a core dump - don't do it! I'll look into that and file an issue in `sf`.)
+(Trying to get `multilinestrings` causes a core dump - don't do it! ~~I'll look into that and file an issue in `sf`.~~ Done with [this PR](https://github.com/edzer/sfr/pull/90))
 
 Most of the data are in the `multipolygons` which contain:
 ```
