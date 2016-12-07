@@ -6,4 +6,6 @@ osmdata: Median time =  508.9555  ms
 
 osmdata took  1.727098  times longer to extract  5.012888  times as much data
 ```
-And note that it really does extract more useful data, as detailed [in this wiki page](https://github.com/osmdatar/osmdata/wiki/sf-comparisons)
+And note that it really does extract more useful data, as detailed [in this wiki page](https://github.com/osmdatar/osmdata/wiki/sf-comparisons).
+
+Without the time-consuming construction of `sp` objects, `osmdata` does the same in 429ms, so conversion to `sp` takes around 15% of total processing time, yet `osmdata` is still slower than GDAL. I'm pretty sure this is because `osmdata` uses a generic `XML` parser, and writing a dedicated one for the specific structure of OSM data would speed things up considerably. That's a future project ... 
