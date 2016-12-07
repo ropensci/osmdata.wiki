@@ -1,4 +1,8 @@
-This documents a first comparison of data structures returned by `osmdata` and `GDAL` via `sf`. First download an OSM file to be read by `GDAL/sf':
+This document compares data structures returned by `osmdata` and `GDAL` via `sf`. 
+
+## Download OSM file
+
+`GDAL/sf` requires a `.osm` file to be downloaded first:
 ```
 > q <- osmdata::opq (bbox=c(-0.12,51.51,-0.11,51.52))
 > q <- osmdata::add_feature (q, key='building')
@@ -8,7 +12,10 @@ This documents a first comparison of data structures returned by `osmdata` and `
 > doc_xml <- xml2::read_xml (httr::content (dat, as="text", encoding="UTF-8"))
 > xml2::write_xml (doc_xml, file="export.osm")
 ```
-Then examine its structure:
+
+## `sf` structure
+
+Then examine its structure according to the `GDAL::OSMDriver`:
 ```
 > sf::st_list ("export.osm")
 Driver: OSM 
@@ -60,26 +67,34 @@ Containing 2 objects (polygons in this case), with total number of points equal 
 [1] 14
 ```
 
-This gives these numbers -- noting again the potential non-uniqueness of points here!
+## `sf` summary
 
-data | N
---- | ---
-points | 6,890 + 87 + 137 + 14 = 7,128
-lines | 12
-polygons | 560 + 2 = 562
+This gives these numbers -- noting again the potential non-uniqueness of points here! Also included are results from `object.size()`.
 
+data | N | size (kB)
+--- | --- | ---
+points | 6,890 + 87 + 137 + 14 = 7,128 | 82
+lines | 12 | 17
+polygons | 560 + 2 = 562 | 678
+other | 14 | 8
+total | | 786
+
+## `osmdata`
 
 Then get exactly the same data the `osmdata` way:
 ```
-> osmdata::overpass_query (q)
+> res <- overpass_query (q1) 
+> res
 Object of class 'osmdata' with:
   $bbox          : 51.51,-0.12,51.52,-0.11
   $overpass_call : The call submitted to the overpass API
-  $timestamp     : [ Thu Dec  1 13:30:29 2016 ]
+  $timestamp     : [ Wed Dec  7 09:48:33 2016 ]
   $osm_points    : 'sp' SpatialPointsDataFrame   with 5071 points
-  $osm_lines     : 'sp' SpatialLinesDataFrame    with 578 lines
-  $osm_polygons  : 'sp' SpatialPolygonsDataFrame with 34 polygons
+  $osm_lines     : 'sp' SpatialLinesDataFrame    with 14 lines
+  $osm_polygons  : 'sp' SpatialPolygonsDataFrame with 578 polygons
+> object.size (res)
+3942376 bytes
 ```
-Numbers of points are in this case unique, so must be less than the `sf` total above. Interestingly, there are 4 more lines/polygons from `osmdata` than from `sf`, something perhaps worth examining in more detail later ...
+... or 3.942kB, which is over five times as much data as what `GDAL/sf` returns!
 
-And most importantly, polygon handing in `osmdata` is not yet finished properly, so it's hard to make a conclusion there at this time.
+Numbers of points are in this case unique, so must be less than the `sf` total above. Interestingly, both lines and polygons should be unique in both cases, yet `osmdata` returns more in each case.
